@@ -2,6 +2,7 @@
 use std::sync::mpsc::channel;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Duration;
 use lazy_static::lazy_static;
 use threadpool::ThreadPool;
 
@@ -15,7 +16,7 @@ fn generator_number() -> usize {
 
 fn main() {
     let pool = ThreadPool::new(10);
-    let job_num = 10000000_usize;
+    let job_num = 10_usize;
     let (tx, rx) = channel();
     
     for _i in 0_usize..job_num {
@@ -27,12 +28,32 @@ fn main() {
     }
     
     println!("---------");
-    let last_num = rx.iter().take(job_num).max().unwrap();
+    let mut ret_val = vec![];
+    loop {
+        let mut val = 0_usize;
+        if let Ok(v) = rx.recv_timeout(Duration::from_secs(1)) { 
+            val = v 
+        }
+        println!("{}", val);
+        ret_val.push(val);
+
+        println!("panic_count: {}", pool.panic_count());
+        if ret_val.len() + pool.panic_count() >= job_num {
+            break;
+        }
+    }
+    let last_num = ret_val.iter().max().unwrap();
+    
     println!("last_num: {}", last_num);
 }
 
 fn job() -> usize {
-    generator_number()
+    let n = generator_number();
+    // panic test
+    // if n == 3 {
+    //     panic!("test");
+    // }
+    n
 }
 
 ```
