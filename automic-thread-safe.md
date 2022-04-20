@@ -59,3 +59,26 @@ fn job() -> usize {
 }
 
 ```
+## singleton
+```rust
+struct MyNum {
+    num: AtomicUsize,
+}
+
+impl MyNum {
+    fn new() -> MyNum {
+        MyNum { num: AtomicUsize::new(0) }
+    }
+
+    fn generator_number(&self) -> usize {
+        self.num.fetch_add(1, Ordering::SeqCst)
+    }
+}
+lazy_static! {
+    static ref NUM: MyNum = MyNum::new();
+}
+
+fn generator_number() -> usize {
+    NUM.generator_number()
+}
+```
