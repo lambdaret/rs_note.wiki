@@ -9,6 +9,8 @@ use threadpool::ThreadPool;
 lazy_static! {
     static ref NUM: Arc<AtomicUsize> = Arc::new(AtomicUsize::new(0));
 }
+// or 
+// static NUM: AtomicUsize = AtomicUsize::new(0);
  
 fn generator_number() -> usize {
     NUM.fetch_add(1, Ordering::SeqCst)
